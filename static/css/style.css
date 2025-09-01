@@ -1,0 +1,7 @@
+.chat-item { cursor: pointer; }
+.chat-item.active { background: #eef5ff; }
+.message { margin-bottom: 8px; }
+.message.me .bubble { background: #d1e7dd; }
+.message.other .bubble { background: #f8f9fa; }
+.message .meta { font-size: 0.75rem; color: #6c757d; }
+#messages .bubble { border-radius: 14px; padding: 8px 12px; display: inline-block; }

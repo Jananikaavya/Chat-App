@@ -1,0 +1,11 @@
+flask
+flask-socketio
+flask-login
+flask-sqlalchemy
+flask-wtf
+python-dotenv
+eventlet
+gevent
+gevent-websocket
+email-validator
+

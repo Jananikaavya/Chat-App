@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-md-6 col-lg-4">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h1 class="h4 mb-3">Verify OTP</h1>
+        <p class="small text-muted">OTP sent to <b>{{ phone }}</b></p>
+        <form method="post">
+          <div class="mb-3">
+            <label for="code" class="form-label">Enter OTP</label>
+            <input type="text" class="form-control" id="code" name="code" placeholder="6-digit code" required>
+          </div>
+          <div class="d-grid gap-2">
+            <button type="submit" class="btn btn-success">Verify</button>
+            <a href="{{ url_for('login') }}" class="btn btn-outline-secondary">Back</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

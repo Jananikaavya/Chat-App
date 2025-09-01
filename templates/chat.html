@@ -1,0 +1,148 @@
+\
+{% extends 'base.html' %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-12 col-md-4 col-lg-3">
+    <div class="card shadow-sm h-100">
+      <div class="card-body p-2">
+        <div class="d-flex align-items-center mb-2 gap-1">
+          <input id="searchChats" class="form-control form-control-sm" placeholder="Search chats">
+          <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#newDirectModal">New</button>
+          <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#newGroupModal">Group</button>
+        </div>
+        <ul id="chatList" class="list-group list-group-flush small" style="max-height: 70vh; overflow:auto;">
+          {% for c in chats %}
+            <li class="list-group-item chat-item" data-chat-id="{{ c.id }}">
+              <div class="d-flex justify-content-between align-items-center">
+                <div>
+                  <div class="fw-semibold">
+                    {% if c.type == 'group' %}
+                      {{ c.title or 'Group' }}
+                    {% else %}
+                      {% set other = (c.members|selectattr('user_id','ne', current_user.id)|list)[0].user %}
+                      {{ other.username }}
+                    {% endif %}
+                  </div>
+                  <div class="text-muted">#{{ c.type }}</div>
+                </div>
+                <span class="badge text-bg-light">open</span>
+              </div>
+            </li>
+          {% else %}
+            <li class="list-group-item text-center text-muted">No chats yet</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+
+    <div class="card shadow-sm mt-3">
+      <div class="card-body p-2">
+        <h6 class="mb-2">Contacts</h6>
+        <ul class="list-group list-group-flush small" style="max-height: 30vh; overflow:auto;">
+          {% for u in contacts %}
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+              <span>@{{ u.username }}</span>
+              <span class="badge rounded-pill bg-{{ 'success' if u.online else 'secondary' }} presence-dot" data-user-id="{{ u.id }}">{{ 'online' if u.online else 'offline' }}</span>
+            </li>
+          {% else %}
+            <li class="list-group-item text-center text-muted">No contacts. Add one in the chat list.</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+
+    <div class="card shadow-sm mt-3">
+      <div class="card-body p-2">
+        <h6 class="mb-2">Stories (24h)</h6>
+        <div class="d-flex gap-2 flex-wrap">
+          <form class="d-flex gap-2 align-items-center" action="{{ url_for('upload_story') }}" method="post" enctype="multipart/form-data">
+            <input class="form-control form-control-sm" type="file" name="file" required>
+            <input class="form-control form-control-sm" name="caption" placeholder="Caption">
+            <button class="btn btn-sm btn-primary">Post</button>
+          </form>
+          {% for s in stories %}
+            <a class="text-decoration-none" href="{{ url_for('uploaded_file', filename=s.media_path) }}" target="_blank">
+              <span class="badge text-bg-light">@{{ s.user.username }}</span>
+            </a>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-md-8 col-lg-9">
+    <div class="card shadow-sm h-100">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <div>
+          <div id="chatTitle" class="fw-semibold">Select a chat</div>
+          <div id="typingIndicator" class="small text-muted d-none">typing…</div>
+        </div>
+        <div class="d-flex gap-2">
+          <form id="fileUploadForm" class="d-flex gap-2" enctype="multipart/form-data">
+            <input type="hidden" name="chat_id" id="uploadChatId">
+            <input class="form-control form-control-sm" type="file" name="file" id="fileInput">
+            <button class="btn btn-sm btn-outline-primary" id="sendFileBtn" type="submit">Send file</button>
+          </form>
+        </div>
+      </div>
+      <div id="messages" class="card-body" style="height: 65vh; overflow:auto;">
+        <div class="text-muted text-center">No chat selected</div>
+      </div>
+      <div class="card-footer">
+        <form id="messageForm" class="d-flex gap-2">
+          <input class="form-control" id="messageInput" placeholder="Write a message… (press Enter to send)">
+          <button class="btn btn-primary" id="sendBtn" type="submit">Send</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- New Direct Modal -->
+<div class="modal fade" id="newDirectModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <form method="post" action="{{ url_for('new_direct') }}">
+        <div class="modal-header">
+          <h5 class="modal-title">New direct chat</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <label class="form-label">Username</label>
+          <input class="form-control" name="username" placeholder="friend username" required>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" data-bs-dismiss="modal" type="button">Cancel</button>
+          <button class="btn btn-primary" type="submit">Create</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- New Group Modal -->
+<div class="modal fade" id="newGroupModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <form method="post" action="{{ url_for('new_group') }}">
+        <div class="modal-header">
+          <h5 class="modal-title">New group</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <label class="form-label">Group name</label>
+          <input class="form-control mb-2" name="title" placeholder="Group title" required>
+          <label class="form-label">Usernames (comma separated)</label>
+          <input class="form-control" name="usernames" placeholder="alice, bob, charlie">
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" data-bs-dismiss="modal" type="button">Cancel</button>
+          <button class="btn btn-primary" type="submit">Create</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% endblock %}
